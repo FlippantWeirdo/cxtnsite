@@ -3,17 +3,21 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
 // The domain stamped into canonical URLs, the sitemap and OG tags.
-// On Vercel we use the domain actually serving the build, so social previews
-// and canonicals resolve on the live deployment:
-//   - today that's the .vercel.app alias (e.g. cxtnsite.vercel.app)
-//   - once caxtenengineering.com is added to the project in Vercel,
-//     VERCEL_PROJECT_PRODUCTION_URL becomes that automatically — no code change.
-// VERCEL_URL (the per-deploy URL) is the fallback; a local build uses the real domain.
-const vercelHost =
-  process.env.VERCEL_PROJECT_PRODUCTION_URL ?? process.env.VERCEL_URL;
+// Deployed on Cloudflare Pages, which exposes at build time:
+//   CF_PAGES_BRANCH — the branch being built (this project's production
+//                     branch — set the same in the Cloudflare dashboard — is `production`)
+//   CF_PAGES_URL    — this deployment's unique *.pages.dev URL
+// The production build and local builds use the real domain, so canonicals/
+// sitemap/OG all point at caxtenengineering.com. Any other branch is a preview:
+// it uses its own pages.dev URL, and robots.txt.ts keeps it out of search
+// (crawling is only allowed when the host is the real domain).
+const PRODUCTION_BRANCH = 'production';
+const branch = process.env.CF_PAGES_BRANCH;
+const previewUrl =
+  branch && branch !== PRODUCTION_BRANCH ? process.env.CF_PAGES_URL : undefined;
 
 // https://astro.build/config
 export default defineConfig({
-  site: vercelHost ? `https://${vercelHost}` : 'https://caxtenengineering.com',
+  site: previewUrl ?? 'https://caxtenengineering.com',
   integrations: [sitemap()],
 });
