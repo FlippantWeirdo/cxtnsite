@@ -8,6 +8,14 @@ interface Props {
 }
 
 const { standalone = false } = Astro.props;
+
+// Web3Forms access key — this value is PUBLIC by design (Web3Forms keys are
+// meant to live in client-side markup) so it is safe to commit.
+// TODO: replace the placeholder below with the real key. Get a free key at
+// https://web3forms.com — enter info.caxten@gmail.com so submissions are
+// emailed there (the inbox must be verified first). Until it's swapped in, the
+// form shows a "not connected" message instead of failing silently.
+const WEB3FORMS_ACCESS_KEY = "YOUR_WEB3FORMS_ACCESS_KEY";
 ---
 
 <section class:list={["section", "contact", { standalone }]} id="contact">
@@ -42,7 +50,24 @@ const { standalone = false } = Astro.props;
       </dl>
     </div>
 
-    <form class="contact-form" data-reveal>
+    <form class="contact-form" data-reveal data-contact-email={contact.email}>
+      <!-- Web3Forms fields -->
+      <input type="hidden" name="access_key" value={WEB3FORMS_ACCESS_KEY} />
+      <input
+        type="hidden"
+        name="subject"
+        value="New project enquiry — caxtenengineering.com"
+      />
+      <input type="hidden" name="from_name" value="Caxten Engineering website" />
+      <!-- Honeypot: hidden from people, tempting to bots. Must stay unchecked. -->
+      <input
+        type="checkbox"
+        name="botcheck"
+        tabindex="-1"
+        aria-hidden="true"
+        style="display:none"
+      />
+
       <div class="form-row">
         <label>
           Name
@@ -66,7 +91,7 @@ const { standalone = false } = Astro.props;
           required></textarea>
       </label>
       <button type="submit" class="btn btn-primary">
-        Send enquiry
+        <span data-btn-label>Send enquiry</span>
         <svg
           width="16"
           height="16"
@@ -78,8 +103,12 @@ const { standalone = false } = Astro.props;
           stroke-linejoin="round"
           aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
       </button>
-      <p class="form-note" data-form-note hidden>
-        Thank you — your enquiry has been noted. (Demo form: not yet connected.)
+      <p
+        class="form-note"
+        data-form-note
+        role="status"
+        aria-live="polite"
+        hidden>
       </p>
     </form>
   </div>
@@ -87,10 +116,59 @@ const { standalone = false } = Astro.props;
 
 <script>
   const form = document.querySelector<HTMLFormElement>(".contact-form");
-  form?.addEventListener("submit", (e) => {
-    e.preventDefault();
-    form.querySelector<HTMLElement>("[data-form-note]")?.removeAttribute("hidden");
-  });
+
+  if (form) {
+    const note = form.querySelector<HTMLParagraphElement>("[data-form-note]");
+    const btn = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    const label = form.querySelector<HTMLElement>("[data-btn-label]");
+    const defaultLabel = label?.textContent ?? "Send enquiry";
+    const email = form.dataset.contactEmail ?? "";
+
+    const setNote = (message: string, kind: "success" | "error") => {
+      if (!note) return;
+      note.textContent = message;
+      note.classList.remove("is-success", "is-error");
+      note.classList.add(kind === "success" ? "is-success" : "is-error");
+      note.hidden = false;
+    };
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      // Until the real access key is pasted in, don't pretend it sent.
+      const key = new FormData(form).get("access_key");
+      if (!key || key === "YOUR_WEB3FORMS_ACCESS_KEY") {
+        setNote(`This form isn’t connected yet — please email us at ${email}.`, "error");
+        return;
+      }
+
+      if (btn) btn.disabled = true;
+      if (label) label.textContent = "Sending…";
+
+      try {
+        const res = await fetch("https://api.web3forms.com/submit", {
+          method: "POST",
+          headers: { Accept: "application/json" },
+          body: new FormData(form),
+        });
+        const data = await res.json();
+        if (data.success) {
+          form.reset();
+          setNote(
+            "Thank you — your enquiry has been sent. We respond to project enquiries within one working day.",
+            "success",
+          );
+        } else {
+          setNote(`Sorry, something went wrong. Please email us directly at ${email}.`, "error");
+        }
+      } catch {
+        setNote(`Network error — please try again, or email us at ${email}.`, "error");
+      } finally {
+        if (btn) btn.disabled = false;
+        if (label) label.textContent = defaultLabel;
+      }
+    });
+  }
 </script>
 
 <style>
@@ -197,9 +275,22 @@ const { standalone = false } = Astro.props;
     margin-top: 0.3rem;
   }
 
+  .contact-form .btn:disabled {
+    opacity: 0.65;
+    cursor: default;
+  }
+
   .form-note {
     font-size: 0.88rem;
-    color: var(--blue);
+    margin: 0;
+  }
+
+  .form-note.is-success {
+    color: #1f9d55;
+  }
+
+  .form-note.is-error {
+    color: #d64545;
   }
 
   @media (max-width: 900px) {
