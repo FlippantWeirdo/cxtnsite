@@ -53,10 +53,11 @@ const WEB3FORMS_ACCESS_KEY = "98ca1f35-15fa-4918-9810-6b7635a0f725";
     <form class="contact-form" data-reveal data-contact-email={contact.email}>
       <!-- Web3Forms fields -->
       <input type="hidden" name="access_key" value={WEB3FORMS_ACCESS_KEY} />
+      <!-- Fallback subject; overridden per-submission with the sender's details in JS. -->
       <input
         type="hidden"
         name="subject"
-        value="New project enquiry — caxtenengineering.com"
+        value="Website enquiry — caxtenengineering.com"
       />
       <input type="hidden" name="from_name" value="Caxten Engineering website" />
       <!-- Honeypot: hidden from people, tempting to bots. Must stay unchecked. -->
@@ -135,12 +136,20 @@ const WEB3FORMS_ACCESS_KEY = "98ca1f35-15fa-4918-9810-6b7635a0f725";
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
 
+      const data = new FormData(form);
+
       // Until the real access key is pasted in, don't pretend it sent.
-      const key = new FormData(form).get("access_key");
+      const key = data.get("access_key");
       if (!key || key === "YOUR_WEB3FORMS_ACCESS_KEY") {
         setNote(`This form isn’t connected yet — please email us at ${email}.`, "error");
         return;
       }
+
+      // Build a per-submission subject so each enquiry is identifiable in the inbox.
+      const name = (data.get("name") ?? "").toString().trim();
+      const company = (data.get("company") ?? "").toString().trim();
+      const who = [name, company].filter(Boolean).join(" · ");
+      data.set("subject", who ? `Website enquiry — ${who}` : "Website enquiry — caxtenengineering.com");
 
       if (btn) btn.disabled = true;
       if (label) label.textContent = "Sending…";
@@ -149,7 +158,7 @@ const WEB3FORMS_ACCESS_KEY = "98ca1f35-15fa-4918-9810-6b7635a0f725";
         const res = await fetch("https://api.web3forms.com/submit", {
           method: "POST",
           headers: { Accept: "application/json" },
-          body: new FormData(form),
+          body: data,
         });
         const data = await res.json();
         if (data.success) {
