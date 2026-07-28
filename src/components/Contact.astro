@@ -149,7 +149,7 @@ const WEB3FORMS_ACCESS_KEY = "98ca1f35-15fa-4918-9810-6b7635a0f725";
       const name = (data.get("name") ?? "").toString().trim();
       const company = (data.get("company") ?? "").toString().trim();
       const who = [name, company].filter(Boolean).join(" · ");
-      data.set("subject", who ? `Website enquiry — ${who}` : "Website enquiry — caxtenengineering.com");
+      data.set("subject", who ? `Website enquiry: ${who}` : "Website enquiry — caxtenengineering.com");
 
       if (btn) btn.disabled = true;
       if (label) label.textContent = "Sending…";
