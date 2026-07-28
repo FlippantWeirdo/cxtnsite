@@ -160,8 +160,8 @@ const WEB3FORMS_ACCESS_KEY = "98ca1f35-15fa-4918-9810-6b7635a0f725";
           headers: { Accept: "application/json" },
           body: data,
         });
-        const data = await res.json();
-        if (data.success) {
+        const result = await res.json();
+        if (result.success) {
           form.reset();
           setNote(
             "Thank you — your enquiry has been sent. We respond to project enquiries within one working day.",
