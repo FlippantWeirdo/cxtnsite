@@ -15,7 +15,7 @@ export const company = {
 };
 
 export const contact = {
-  email: "info.caxten@gmail.com",
+  email: "info@caxtenengineering.com",
   phone: "+234 813 415 1703",
   phoneHref: "+2348134151703",
   emergency: "24/7 · +234 813 415 1703",
