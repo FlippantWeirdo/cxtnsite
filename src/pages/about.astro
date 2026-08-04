@@ -9,11 +9,30 @@ import {
   management,
   initials,
 } from "../data/site";
+
+const site = Astro.site;
+
+const schema = [
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { name: "Home", path: "/" },
+      { name: "About", path: "/about/" },
+    ].map((crumb, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: crumb.name,
+      item: new URL(crumb.path, site).toString(),
+    })),
+  },
+];
 ---
 
 <Layout
-  title="About — Caxten Engineering"
-  description="Caxten Engineering Limited (RC 1602365) is an indigenous electrical engineering company specialising in 33kV, 11kV and 0.4kV power systems."
+  title="About Caxten Engineering — Electrical Contractor in Nigeria"
+  description="Caxten Engineering Limited (RC 1602365) is an indigenous electrical engineering company working across Nigeria, specialising in 33kV, 11kV and 0.4kV power systems, led by COREN-registered engineers."
+  schema={schema}
 >
   <PageHero
     eyebrow="Who we are"

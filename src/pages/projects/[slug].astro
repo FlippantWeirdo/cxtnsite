@@ -1,0 +1,432 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import ProjectCard from "../../components/ProjectCard.astro";
+import { projects } from "../../data/site";
+import { services } from "../../data/services";
+
+export function getStaticPaths() {
+  return projects.map((project) => ({
+    params: { slug: project.slug },
+    props: { project },
+  }));
+}
+
+const { project } = Astro.props;
+
+// Sibling projects sharing the sector or voltage class — keeps related pages
+// internally linked instead of orphaned behind the /projects index.
+const related = projects
+  .filter((p) => p.slug !== project.slug)
+  .sort((a, b) => {
+    const score = (p: typeof project) =>
+      (p.sector === project.sector ? 2 : 0) + (p.kv === project.kv ? 1 : 0);
+    return score(b) - score(a);
+  })
+  .slice(0, 3);
+
+const site = Astro.site;
+const orgId = new URL("/#organization", site).toString();
+const pageUrl = new URL(`/projects/${project.slug}/`, site).toString();
+
+const facts = [
+  { label: "Client", value: project.client },
+  { label: "Location", value: project.location },
+  { label: "Sector", value: project.sector },
+  { label: "Voltage class", value: project.kv },
+  { label: "Status", value: project.result },
+  ...(project.year ? [{ label: "Year", value: project.year }] : []),
+];
+
+const schema = [
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { name: "Home", path: "/" },
+      { name: "Projects", path: "/projects/" },
+      { name: project.title, path: `/projects/${project.slug}/` },
+    ].map((crumb, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: crumb.name,
+      item: new URL(crumb.path, site).toString(),
+    })),
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: project.title,
+    description: project.desc,
+    url: pageUrl,
+    primaryImageOfPage: new URL(project.image, site).toString(),
+    about: { "@id": orgId },
+    contentLocation: { "@type": "Place", name: project.location },
+  },
+];
+---
+
+<Layout
+  title={`${project.title} — ${project.location} | Caxten Engineering`}
+  description={project.desc}
+  image={project.image}
+  schema={schema}
+>
+  <article class="cs">
+    <header class="cs-hero">
+      <div class="cs-hero-bg" aria-hidden="true">
+        <img src={project.image} alt="" fetchpriority="high" />
+        <div class="cs-hero-overlay"></div>
+        <div class="cs-hero-grid"></div>
+      </div>
+      <div class="container cs-hero-inner">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="/">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href="/projects/">Projects</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{project.client}</span>
+        </nav>
+
+        <div class="cs-tags">
+          <span class="cs-kv">{project.kv}</span>
+          <span class="cs-sector">{project.sector}</span>
+        </div>
+
+        <h1 class="cs-title">{project.title}</h1>
+        <p class="cs-lede">{project.desc}</p>
+      </div>
+    </header>
+
+    <section class="section cs-facts-section">
+      <div class="container">
+        <dl class="cs-facts">
+          {
+            facts.map((f) => (
+              <div class="cs-fact" data-reveal>
+                <dt>{f.label}</dt>
+                <dd>{f.value}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container cs-body">
+        <div data-reveal>
+          <span class="kicker">Scope</span>
+          <h2 class="section-title">What Caxten delivered</h2>
+          <p class="cs-p">{project.desc}</p>
+          <p class="cs-p">
+            The works were carried out by COREN-registered engineers under
+            Caxten's safe systems of work, with test records, as-built
+            documentation and handover certification issued to
+            {" "}{project.client} on completion.
+          </p>
+          <a href="/contact" class="btn btn-primary cs-cta">
+            Discuss a similar project
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+          </a>
+        </div>
+
+        <aside class="cs-services" data-reveal>
+          <h2>Services applied</h2>
+          <ul>
+            {
+              services.map((s) => (
+                <li>
+                  <a href={`/services/${s.slug}/`}>
+                    <span class="cs-svc-icon" aria-hidden="true" set:html={s.icon} />
+                    <span>{s.h1}</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </aside>
+      </div>
+    </section>
+
+    {
+      related.length > 0 && (
+        <section class="section cs-related">
+          <div class="container">
+            <div class="cs-related-head" data-reveal>
+              <span class="kicker">More work</span>
+              <h2 class="section-title">Related projects</h2>
+            </div>
+            <div class="cs-related-grid">
+              {related.map((p) => (
+                <ProjectCard project={p} variant="full" />
+              ))}
+            </div>
+          </div>
+        </section>
+      )
+    }
+  </article>
+</Layout>
+
+<style>
+  /* Hero ------------------------------------------------------------- */
+  .cs-hero {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    min-height: 56vh;
+    padding-top: 8rem;
+    padding-bottom: 3.5rem;
+    overflow: hidden;
+    color: var(--on-navy);
+  }
+
+  .cs-hero-bg,
+  .cs-hero-bg img,
+  .cs-hero-overlay,
+  .cs-hero-grid {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .cs-hero-bg img {
+    object-fit: cover;
+  }
+
+  .cs-hero-overlay {
+    background: linear-gradient(
+        180deg,
+        rgba(6, 13, 24, 0.55),
+        rgba(6, 13, 24, 0.9)
+      ),
+      linear-gradient(90deg, rgba(11, 37, 69, 0.9), rgba(11, 37, 69, 0.4));
+  }
+
+  .cs-hero-grid {
+    background-image: linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+    background-size: 56px 56px;
+  }
+
+  .cs-hero-inner {
+    position: relative;
+    z-index: 1;
+  }
+
+  .breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #8ba1bc;
+    margin-bottom: 2rem;
+  }
+
+  .breadcrumb a {
+    color: #a9bcd6;
+  }
+
+  .breadcrumb a:hover {
+    color: #ffffff;
+  }
+
+  .breadcrumb [aria-current] {
+    color: #eef4fb;
+  }
+
+  .cs-tags {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 1.3rem;
+  }
+
+  .cs-kv {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: #0b2545;
+    background: var(--amber);
+    padding: 0.3rem 0.65rem;
+    border-radius: 999px;
+  }
+
+  .cs-sector {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #a9bcd6;
+  }
+
+  .cs-title {
+    font-size: clamp(2rem, 4.4vw, 3.2rem);
+    font-weight: 650;
+    color: #eef4fb;
+    letter-spacing: -0.015em;
+    max-width: 22ch;
+  }
+
+  .cs-lede {
+    max-width: 62ch;
+    margin-top: 1.1rem;
+    font-size: 1.1rem;
+    color: #a9bcd6;
+  }
+
+  /* Fact strip ------------------------------------------------------- */
+  .cs-facts-section {
+    background: var(--surface-2);
+    transition: background-color 0.35s ease;
+  }
+
+  .cs-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+    margin: 0;
+  }
+
+  .cs-fact {
+    padding: 1.3rem;
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    border-radius: var(--r-md);
+    box-shadow: var(--card-shadow);
+  }
+
+  .cs-fact dt {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--blue);
+  }
+
+  .cs-fact dd {
+    margin: 0.5rem 0 0;
+    font-size: 1.02rem;
+    font-weight: 500;
+    color: var(--heading);
+  }
+
+  /* Body ------------------------------------------------------------- */
+  .cs-body {
+    display: grid;
+    grid-template-columns: 1.5fr 0.8fr;
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: start;
+  }
+
+  .cs-p {
+    margin: 0 0 1.4rem;
+    font-size: 1.1rem;
+    line-height: 1.75;
+    color: var(--text);
+    max-width: 62ch;
+  }
+
+  .cs-cta {
+    margin-top: 0.6rem;
+  }
+
+  .cs-services {
+    position: sticky;
+    top: 6rem;
+    padding: 1.8rem;
+    background: var(--navy);
+    border-radius: var(--r-md);
+    box-shadow: var(--card-shadow);
+  }
+
+  .cs-services h2 {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #5b9bff;
+    margin: 0 0 1.2rem;
+  }
+
+  .cs-services ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .cs-services a {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.55rem 0.6rem;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    color: #eef4fb;
+    transition: background-color 0.2s ease;
+  }
+
+  .cs-services a:hover {
+    background: rgba(120, 170, 255, 0.14);
+  }
+
+  .cs-svc-icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    background: rgba(26, 99, 214, 0.28);
+    color: #dbe6f7;
+  }
+
+  .cs-svc-icon :global(svg) {
+    width: 18px;
+    height: 18px;
+  }
+
+  /* Related ---------------------------------------------------------- */
+  .cs-related {
+    background: var(--surface-2);
+    transition: background-color 0.35s ease;
+  }
+
+  .cs-related-head {
+    margin-bottom: 2.2rem;
+  }
+
+  .cs-related-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.4rem;
+  }
+
+  @media (max-width: 860px) {
+    .cs-body {
+      grid-template-columns: 1fr;
+    }
+
+    .cs-services {
+      position: static;
+    }
+  }
+</style>

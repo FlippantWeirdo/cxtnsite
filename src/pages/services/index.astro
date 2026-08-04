@@ -1,0 +1,327 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import PageHero from "../../components/PageHero.astro";
+import { services } from "../../data/services";
+import { voltages } from "../../data/site";
+
+const site = Astro.site;
+
+// Hub page for the six service pages. Previously the header pointed at the
+// /#services anchor on the home page, which left the detail pages with no
+// parent and no landing page of their own for "electrical engineering
+// services Lagos"-shaped queries.
+const schema = [
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "Home",
+        item: new URL("/", site).toString(),
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "Services",
+        item: new URL("/services/", site).toString(),
+      },
+    ],
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: "Electrical engineering services",
+    itemListElement: services.map((s, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: s.h1,
+      url: new URL(`/services/${s.slug}/`, site).toString(),
+    })),
+  },
+];
+---
+
+<Layout
+  title="Electrical Engineering Services in Nigeria — HV & MV | Caxten"
+  description="Equipment supply, installation, testing, commissioning, maintenance and design for 33kV, 11kV and 0.4kV electrical systems across Nigeria."
+  schema={schema}
+>
+  <PageHero
+    eyebrow="Capability"
+    title="Electrical engineering services across Nigeria"
+    lede="Six disciplines covering the full life of a high- and medium-voltage installation — from specifying the switchgear to maintaining it years after energisation. Every stage sits under one accountable chain of responsibility."
+    crumb="Services"
+  />
+
+  <section class="section">
+    <div class="container">
+      <div class="svc-index-grid">
+        {
+          services.map((s) => (
+            <a class="svc-index-card" href={`/services/${s.slug}/`} data-reveal>
+              <span class="svc-index-media" aria-hidden="true">
+                <img src={s.image} alt="" loading="lazy" decoding="async" />
+                <span class="svc-index-overlay" />
+                <span class="svc-index-icon" set:html={s.icon} />
+              </span>
+              <span class="svc-index-body">
+                <span class="svc-index-n">Service {s.n}</span>
+                <h2>{s.h1}</h2>
+                <p>{s.summary}</p>
+                <span class="svc-index-more">
+                  Learn more
+                  <svg
+                    width="15"
+                    height="15"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+                </span>
+              </span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section svc-index-voltage">
+    <div class="container">
+      <div data-reveal>
+        <span class="kicker">Voltage classes</span>
+        <h2 class="section-title">Where we work on the network</h2>
+        <p class="section-lede">
+          Caxten works across the low-, medium- and high-voltage bands, from
+          building distribution boards up to 33kV grid connections.
+        </p>
+      </div>
+      <div class="svc-index-vgrid">
+        {
+          voltages.map((v) => (
+            <div class="svc-index-vcard" data-reveal>
+              <span class="svc-index-kv">{v.kv}</span>
+              <h3>{v.band}</h3>
+              <p>{v.desc}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="svc-index-cta" data-reveal>
+        <div>
+          <h2>Not sure which service you need?</h2>
+          <p>
+            Tell us the voltage class, site and scope. Our engineers will scope
+            it with you and respond within one working day.
+          </p>
+        </div>
+        <a href="/contact" class="btn btn-primary">
+          Speak to an engineer
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+        </a>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .svc-index-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1.4rem;
+  }
+
+  .svc-index-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    border-radius: var(--r-md);
+    box-shadow: var(--card-shadow);
+    color: inherit;
+    transition: transform 0.3s ease, border-color 0.3s ease;
+  }
+
+  .svc-index-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--blue);
+  }
+
+  .svc-index-media {
+    position: relative;
+    display: block;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-bottom: 1px solid var(--line-soft);
+  }
+
+  .svc-index-media img,
+  .svc-index-overlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .svc-index-media img {
+    object-fit: cover;
+  }
+
+  .svc-index-overlay {
+    background: linear-gradient(
+      180deg,
+      rgba(6, 13, 24, 0.45),
+      rgba(6, 13, 24, 0.82)
+    );
+  }
+
+  .svc-index-icon {
+    position: absolute;
+    left: 1.1rem;
+    bottom: 1.1rem;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 13px;
+    background: rgba(26, 99, 214, 0.32);
+    border: 1px solid rgba(120, 170, 255, 0.35);
+    color: #dbe6f7;
+  }
+
+  .svc-index-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 1.4rem;
+  }
+
+  .svc-index-n {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--blue);
+  }
+
+  .svc-index-body h2 {
+    font-size: 1.24rem;
+    margin: 0.6rem 0 0.5rem;
+  }
+
+  .svc-index-body p {
+    margin: 0 0 1.1rem;
+    font-size: 0.95rem;
+    color: var(--text-muted);
+  }
+
+  .svc-index-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: auto;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--blue);
+  }
+
+  .svc-index-more svg {
+    transition: transform 0.25s ease;
+  }
+
+  .svc-index-card:hover .svc-index-more svg {
+    transform: translateX(4px);
+  }
+
+  /* Voltage band strip ---------------------------------------------- */
+  .svc-index-voltage {
+    background: var(--surface-2);
+    transition: background-color 0.35s ease;
+  }
+
+  .svc-index-vgrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.1rem;
+    margin-top: 2.4rem;
+  }
+
+  .svc-index-vcard {
+    padding: 1.6rem 1.5rem;
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    border-radius: var(--r-md);
+    box-shadow: var(--card-shadow);
+  }
+
+  .svc-index-kv {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: #0b2545;
+    background: var(--amber);
+    padding: 0.28rem 0.6rem;
+    border-radius: 999px;
+  }
+
+  .svc-index-vcard h3 {
+    margin: 1rem 0 0.4rem;
+    font-size: 1.15rem;
+  }
+
+  .svc-index-vcard p {
+    margin: 0;
+    font-size: 0.95rem;
+    color: var(--text-muted);
+  }
+
+  /* CTA -------------------------------------------------------------- */
+  .svc-index-cta {
+    background: var(--navy);
+    border-radius: var(--r-md);
+    padding: clamp(2rem, 4vw, 3rem);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    box-shadow: var(--card-shadow);
+  }
+
+  .svc-index-cta h2 {
+    margin: 0 0 0.5rem;
+    font-size: clamp(1.4rem, 2.6vw, 1.9rem);
+    color: #eef4fb;
+  }
+
+  .svc-index-cta p {
+    margin: 0;
+    max-width: 48ch;
+    color: #a9bcd6;
+  }
+
+  .svc-index-cta .btn {
+    white-space: nowrap;
+  }
+</style>

@@ -1,7 +1,7 @@
 ---
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
-import { company, contact } from "../data/site";
+import { company, contact, localSeo } from "../data/site";
 import "../styles/global.css";
 
 interface Props {
@@ -9,12 +9,23 @@ interface Props {
   description?: string;
   /** Social-share image, absolute or site-relative. Defaults to the brand card. */
   image?: string;
+  /**
+   * Extra JSON-LD emitted alongside the organisation graph — e.g. a
+   * BreadcrumbList, or a Service node on a service detail page. Each entry is
+   * serialised into its own <script type="application/ld+json">.
+   */
+  schema?: Record<string, unknown>[];
 }
 
 const {
-  title = "Caxten Engineering — HV & MV Electrical Systems",
-  description = "Equipment supply, installation, testing, commissioning and maintenance of low, medium & high voltage 0.4kV, 11kV & 33kV electrical facilities.",
+  // Leads with what people search for (service + place), brand last. The old
+  // brand-first title carried no geographic signal at all. Nigeria rather than
+  // Lagos: the company is Lagos-based but works nationwide, so the city-level
+  // signal belongs in the local schema, not in every title.
+  title = "Electrical Engineering Company in Nigeria — 33kV & 11kV | Caxten",
+  description = "Caxten Engineering supplies, installs, tests, commissions and maintains 33kV, 11kV and 0.4kV power systems across Nigeria. Lagos-based, COREN-registered engineers, 24/7 response.",
   image = "/og/og-default.png",
+  schema = [],
 } = Astro.props;
 
 // Absolute URLs — required by search engines and social scrapers.
@@ -24,9 +35,14 @@ const ogImage = new URL(image, Astro.site);
 
 // Organization / local-business structured data (JSON-LD). Sourced from the
 // single content file so it stays in sync with the rest of the site.
+// A stable @id lets the Service and BreadcrumbList nodes on other pages point
+// back at this one organisation rather than describing a new entity each time.
+const orgId = new URL("/#organization", Astro.site).toString();
+
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "ElectricalContractor",
+  "@id": orgId,
   name: company.legalName,
   alternateName: company.name,
   description: company.blurb,
@@ -44,12 +60,30 @@ const jsonLd = {
     addressRegion: "Lagos",
     addressCountry: "NG",
   },
-  areaServed: { "@type": "Country", name: "Nigeria" },
+  geo: {
+    "@type": "GeoCoordinates",
+    latitude: localSeo.geo.latitude,
+    longitude: localSeo.geo.longitude,
+  },
+  openingHoursSpecification: [
+    {
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: localSeo.openingHours.days,
+      opens: localSeo.openingHours.opens,
+      closes: localSeo.openingHours.closes,
+    },
+  ],
+  areaServed: [
+    { "@type": "Country", name: "Nigeria" },
+    ...localSeo.areaServed.map((name) => ({ "@type": "Place", name })),
+  ],
+  knowsAbout: localSeo.knowsAbout,
+  ...(localSeo.sameAs.length > 0 ? { sameAs: localSeo.sameAs } : {}),
 };
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en-NG">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -75,6 +109,11 @@ const jsonLd = {
     <meta name="twitter:image" content={ogImage} />
 
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    {
+      schema.map((node) => (
+        <script type="application/ld+json" set:html={JSON.stringify(node)} />
+      ))
+    }
 
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />

@@ -2,11 +2,30 @@
 import Layout from "../layouts/Layout.astro";
 import PageHero from "../components/PageHero.astro";
 import Contact from "../components/Contact.astro";
+
+const site = Astro.site;
+
+const schema = [
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { name: "Home", path: "/" },
+      { name: "Contact", path: "/contact/" },
+    ].map((crumb, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: crumb.name,
+      item: new URL(crumb.path, site).toString(),
+    })),
+  },
+];
 ---
 
 <Layout
-  title="Contact — Caxten Engineering"
-  description="Speak to Caxten's engineers about your next HV or MV electrical project — new substations, network upgrades or maintenance of existing assets."
+  title="Contact Caxten Engineering — Electrical Contractor in Nigeria"
+  description="Speak to Caxten's engineers about your next HV or MV electrical project anywhere in Nigeria — new 33kV or 11kV substations, network upgrades or maintenance. Response within one working day."
+  schema={schema}
 >
   <PageHero
     eyebrow="Contact"

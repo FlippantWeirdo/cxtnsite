@@ -63,7 +63,7 @@ const checkIcon = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" s
                   </li>
                 ))}
               </ul>
-              <a class="svc-more" href={`/services/${s.slug}`}>
+              <a class="svc-more" href={`/services/${s.slug}/`}>
                 Learn more
                 <svg
                   width="17"
@@ -294,7 +294,11 @@ const checkIcon = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" s
     cursor: pointer;
     background: transparent;
     border: 1px solid var(--line);
-    border-left: 3px solid transparent;
+    /* The thicker left edge doubles as the active accent bar. It keeps the
+       line colour when inactive — transparent would leave the outline open
+       on that side — and only the colour changes on activation, so the
+       button never shifts. */
+    border-left: 3px solid var(--line);
     border-radius: 12px;
     box-shadow: none;
     transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;

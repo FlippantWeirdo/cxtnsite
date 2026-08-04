@@ -10,13 +10,56 @@ export function getStaticPaths() {
 }
 
 const { service } = Astro.props;
-const index = services.findIndex((s) => s.slug === service.slug);
 const others = services.filter((s) => s.slug !== service.slug);
+
+const site = Astro.site;
+const orgId = new URL("/#organization", site).toString();
+
+const schema = [
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { name: "Home", path: "/" },
+      { name: "Services", path: "/services/" },
+      { name: service.title, path: `/services/${service.slug}/` },
+    ].map((crumb, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: crumb.name,
+      item: new URL(crumb.path, site).toString(),
+    })),
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name: service.h1,
+    description: service.seoDescription,
+    serviceType: service.h1,
+    url: new URL(`/services/${service.slug}/`, site).toString(),
+    image: new URL(service.image, site).toString(),
+    provider: { "@id": orgId },
+    areaServed: [
+      { "@type": "Country", name: "Nigeria" },
+      { "@type": "Place", name: "Lagos" },
+    ],
+    hasOfferCatalog: {
+      "@type": "OfferCatalog",
+      name: `${service.h1} — scope of works`,
+      itemListElement: service.scope.map((item) => ({
+        "@type": "Offer",
+        itemOffered: { "@type": "Service", name: item },
+      })),
+    },
+  },
+];
 ---
 
 <Layout
-  title={`${service.title} — Caxten Engineering`}
-  description={service.summary}
+  title={service.seoTitle}
+  description={service.seoDescription}
+  image={service.image}
+  schema={schema}
 >
   <article class="service-page">
     <!-- Hero -->
@@ -30,7 +73,7 @@ const others = services.filter((s) => s.slug !== service.slug);
         <nav class="breadcrumb" aria-label="Breadcrumb">
           <a href="/">Home</a>
           <span aria-hidden="true">/</span>
-          <a href="/#services">Services</a>
+          <a href="/services/">Services</a>
           <span aria-hidden="true">/</span>
           <span aria-current="page">{service.title}</span>
         </nav>
@@ -42,7 +85,7 @@ const others = services.filter((s) => s.slug !== service.slug);
           </span>
         </div>
 
-        <h1 class="sp-title">{service.title}</h1>
+        <h1 class="sp-title">{service.h1}</h1>
         <p class="sp-tagline">{service.tagline}</p>
       </div>
     </header>
@@ -129,7 +172,7 @@ const others = services.filter((s) => s.slug !== service.slug);
             others.map((s) => (
               <a class="sp-other-card" href={`/services/${s.slug}`} data-reveal>
                 <span class="sp-other-icon" aria-hidden="true" set:html={s.icon} />
-                <h3>{s.title}</h3>
+                <h3>{s.h1}</h3>
                 <p>{s.summary}</p>
                 <span class="sp-other-more">
                   Learn more

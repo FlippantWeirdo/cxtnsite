@@ -26,14 +26,30 @@ if (!reducedMotion) {
     const segs = gsap.utils.toArray(".tw", titleEl);
     const caret = titleEl.querySelector(".tw-caret");
     const texts = segs.map((s) => s.dataset.tw ?? s.textContent);
-    segs.forEach((s) => (s.textContent = ""));
-    titleEl.classList.add("typing");
+
+    // Reserve exactly the height the finished title occupies before the
+    // segments are cleared, so typing never reflows the copy below it. A
+    // fixed CSS min-height can't do this: the line count changes with the
+    // viewport. Measured after fonts settle so the metrics are final.
+    const start = () => {
+      // Park the caret where it ends up once typing finishes. Left in place
+      // it sits after the line blocks and claims a line of its own, which
+      // would over-reserve the title by one line.
+      if (caret && segs.length) segs[segs.length - 1].after(caret);
+      titleEl.style.minHeight = `${titleEl.getBoundingClientRect().height}px`;
+      segs.forEach((s) => (s.textContent = ""));
+      titleEl.classList.add("typing");
+      setTimeout(typeChar, 300);
+    };
 
     let si = 0;
     let ci = 0;
     const typeChar = () => {
       if (si >= segs.length) {
         titleEl.classList.replace("typing", "done");
+        // Full text is back — let the element size itself again so the
+        // reserved pixel height can't go stale on resize.
+        titleEl.style.minHeight = "";
         return;
       }
       const seg = segs[si];
@@ -49,7 +65,12 @@ if (!reducedMotion) {
         setTimeout(typeChar, 110);
       }
     };
-    setTimeout(typeChar, 300);
+
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(start);
+    } else {
+      start();
+    }
   }
 
   // Slow Ken Burns drift on the hero image.

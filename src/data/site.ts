@@ -22,6 +22,52 @@ export const contact = {
   addressLines: ["30 Hassan Afeez Crescent,", "Alatishe, Ibeju-Lekki, Lagos"],
 };
 
+// Local-SEO signals consumed by the JSON-LD in src/layouts/Layout.astro.
+export const localSeo = {
+  // TODO: replace with the exact pin from the Google Business Profile. These
+  // are approximate Ibeju-Lekki coordinates — schema geo should match the
+  // profile, or the two signals contradict each other.
+  geo: { latitude: 6.4698, longitude: 3.8735 },
+  // Opening hours as published on the Business Profile. Emergency callout is
+  // 24/7 and is stated separately in the contact copy.
+  openingHours: {
+    days: [
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+    ],
+    opens: "08:00",
+    closes: "18:00",
+  },
+  // Verified profiles Google can use to reconcile the entity. Add the LinkedIn
+  // company page and Google Business Profile share link once they exist.
+  sameAs: [] as string[],
+  // Nigeria is declared as the country served in the schema; this list is the
+  // local catchment around the Ibeju-Lekki office, which is what feeds the
+  // map pack. TODO: extend with the other states Caxten actually works in —
+  // right now it understates national coverage.
+  areaServed: [
+    "Lagos",
+    "Ibeju-Lekki",
+    "Lekki",
+    "Victoria Island",
+    "Ikoyi",
+    "Ikeja",
+    "Ogun State",
+  ],
+  // Subject-matter signals for the organisation entity.
+  knowsAbout: [
+    "33kV substation installation",
+    "11kV distribution networks",
+    "Power transformer installation and maintenance",
+    "Ring main unit testing",
+    "Protection relay coordination",
+    "Electrical commissioning and energisation",
+  ],
+};
+
 export const vision =
   "To attain the utmost in engineering practice — propelled by a shared commitment to excellence, customer satisfaction and sustained patronage.";
 
@@ -147,6 +193,8 @@ export const sectors: Sector[] = [
 ];
 
 export interface Project {
+  /** URL segment for the case-study page at /projects/<slug>. */
+  slug: string;
   kv: string;
   sector: string;
   client: string;
@@ -161,6 +209,7 @@ export interface Project {
 // Ordered most-recent-first; the home page features the first three.
 export const projects: Project[] = [
   {
+    slug: "mikano-hq-33kv-dedicated-supply",
     kv: "33kV",
     sector: "Commercial",
     client: "Mikano Nigeria Ltd",
@@ -172,6 +221,7 @@ export const projects: Project[] = [
     image: "/images/project-mikano.jpg",
   },
   {
+    slug: "digital-realty-data-centre-33kv-substation",
     kv: "33kV",
     sector: "Data Centres",
     client: "Digital Realty / Medallion",
@@ -183,6 +233,7 @@ export const projects: Project[] = [
     image: "/images/project-digital-realty.jpg",
   },
   {
+    slug: "zenith-bank-energy-centre-testing",
     kv: "33kV",
     sector: "Commercial",
     client: "Zenith Bank",
@@ -194,6 +245,7 @@ export const projects: Project[] = [
     image: "/images/project-zenith.jpg",
   },
   {
+    slug: "oando-wings-33kv-dedicated-feeder",
     kv: "33kV",
     sector: "Commercial",
     client: "OANDO",
@@ -205,6 +257,7 @@ export const projects: Project[] = [
     image: "/images/project-oando.jpg",
   },
   {
+    slug: "mainone-data-centre-33kv-substation",
     kv: "33kV",
     sector: "Data Centres",
     client: "MainOne Data Company",
@@ -216,6 +269,7 @@ export const projects: Project[] = [
     image: "/images/project-mainone.jpg",
   },
   {
+    slug: "federal-high-court-lagos-substation",
     kv: "11kV",
     sector: "Public sector",
     client: "Federal High Court",
@@ -227,6 +281,7 @@ export const projects: Project[] = [
     image: "/images/project-fed-high-court.jpg",
   },
   {
+    slug: "heritage-place-ikoyi-transformer-maintenance",
     kv: "11kV",
     sector: "Commercial",
     client: "Heritage Place",
@@ -238,6 +293,7 @@ export const projects: Project[] = [
     image: "/images/project-heritage-place.jpg",
   },
   {
+    slug: "chevron-twin-lakes-estate-rmu-testing",
     kv: "11kV",
     sector: "Estates",
     client: "Chevron Twin Lakes Estate",

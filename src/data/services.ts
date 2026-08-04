@@ -8,8 +8,18 @@ export interface Service {
   slug: string;
   /** Two-digit counter shown as an eyebrow, e.g. "01". */
   n: string;
+  /** Short label used in navigation, cards and the selector rail. */
   title: string;
-  /** Short summary used on cards and meta descriptions. */
+  /**
+   * Detail-page <h1>. Longer and more descriptive than `title` so the page's
+   * strongest on-page signal names the actual service, not a single word.
+   */
+  h1: string;
+  /** <title> for the detail page. Leads with the service + location. */
+  seoTitle: string;
+  /** Meta description for the detail page — longer and more specific than `summary`. */
+  seoDescription: string;
+  /** Short summary used on cards. */
   summary: string;
   /** Complete inline SVG markup for the 24×24 stroked icon. */
   icon: string;
@@ -30,6 +40,11 @@ export const services: Service[] = [
     slug: "equipment-supply",
     n: "01",
     title: "Equipment Supply",
+    h1: "HV & MV equipment supply",
+    seoTitle:
+      "HV & MV Equipment Supply in Nigeria — Transformers & Switchgear | Caxten",
+    seoDescription:
+      "Supply of 33kV, 11kV and 0.4kV transformers, switchgear, ring main units, protection relays and cabling across Nigeria — specified to grid code and fully documented.",
     summary:
       "Switchgear, transformers and protection equipment specified and procured to grid code.",
     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="14" rx="1.5"/><path d="M7 18v2M17 18v2M3 9h18"/></svg>`,
@@ -53,6 +68,11 @@ export const services: Service[] = [
     slug: "installation",
     n: "02",
     title: "Installation",
+    h1: "Substation & HV cable installation",
+    seoTitle:
+      "33kV & 11kV Substation Installation in Nigeria | Caxten Engineering",
+    seoDescription:
+      "Installation of 33kV and 11kV substations, transformers, switchgear and HV cabling in Nigeria by COREN-registered engineers — installed to IEC and grid-code standards.",
     summary:
       "HV and MV plant installed to standard by authorised, safety-assured engineers.",
     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 3l-2 6h4l-3 12M4 8h6M5 12h5M6 16h3"/></svg>`,
@@ -76,6 +96,11 @@ export const services: Service[] = [
     slug: "testing",
     n: "03",
     title: "Testing",
+    h1: "HV & MV electrical testing",
+    seoTitle:
+      "Electrical Testing in Nigeria — Transformer & Relay Testing | Caxten",
+    seoDescription:
+      "Insulation resistance, primary and secondary injection, protection relay and partial-discharge testing for 33kV, 11kV and 0.4kV plant in Nigeria — with a full certificate set.",
     summary:
       "Primary and secondary injection, insulation and diagnostic testing with full records.",
     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg>`,
@@ -99,6 +124,11 @@ export const services: Service[] = [
     slug: "commissioning",
     n: "04",
     title: "Commissioning",
+    h1: "Substation commissioning & energisation",
+    seoTitle:
+      "Substation Commissioning in Nigeria — 33kV & 11kV Energisation | Caxten",
+    seoDescription:
+      "Commissioning and controlled energisation of 33kV and 11kV substations in Nigeria — protection coordination, interlock proving, as-built drawings and O&M manuals at handover.",
     summary:
       "End-to-end energisation and functional proving before controlled handover.",
     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8.5"/><path d="M8 12l3 3 5-6"/></svg>`,
@@ -122,6 +152,11 @@ export const services: Service[] = [
     slug: "maintenance",
     n: "05",
     title: "Maintenance",
+    h1: "Transformer & substation maintenance",
+    seoTitle:
+      "Transformer & Substation Maintenance in Nigeria — 24/7 Response | Caxten",
+    seoDescription:
+      "Planned preventive maintenance and 24/7 reactive fault response for transformers, switchgear and ring main units nationwide — keeping HV and MV assets compliant and available.",
     summary:
       "Planned and reactive maintenance keeping assets compliant, safe and available.",
     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14.5 4a4.5 4.5 0 0 0-5.9 5.9l-4.9 4.9a1.5 1.5 0 0 0 2.1 2.1l4.9-4.9A4.5 4.5 0 0 0 20 8.5l-2.7 2.7-2.5-2.5L17.5 6"/></svg>`,
@@ -145,6 +180,11 @@ export const services: Service[] = [
     slug: "engineering-design",
     n: "06",
     title: "Engineering Design",
+    h1: "Substation & network design",
+    seoTitle:
+      "Substation & Electrical Network Design in Nigeria | Caxten Engineering",
+    seoDescription:
+      "Single-line diagrams, protection and coordination studies, earthing and substation layout design for 33kV and 11kV networks in Nigeria — construction-ready and approval-ready.",
     summary:
       "Substation and network design, protection studies and complete documentation.",
     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 20V4h9l7 7v9z"/><path d="M8 8h4M8 12h8M8 16h8"/></svg>`,

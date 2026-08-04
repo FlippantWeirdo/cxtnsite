@@ -1,11 +1,20 @@
 ---
-const heroImage =
-  "https://images.unsplash.com/photo-1413882353314-73389f63b6fd?auto=format&fit=crop&w=2000&q=70";
+// Self-hosted rather than hotlinked: this is the LCP element, so it must not
+// wait on a third-party connection.
+const heroImage = "/images/hero-substation.jpg";
 ---
 
 <section class="hero" id="top">
   <div class="hero-bg" aria-hidden="true">
-    <img src={heroImage} alt="" fetchpriority="high" data-hero-img />
+    <img
+      src={heroImage}
+      alt=""
+      width="2000"
+      height="1333"
+      fetchpriority="high"
+      decoding="async"
+      data-hero-img
+    />
     <div class="hero-overlay"></div>
     <svg class="hero-grid" aria-hidden="true">
       <defs>
@@ -25,10 +34,12 @@ const heroImage =
     <h1
       class="hero-title"
       data-typewriter
-      aria-label="Power infrastructure, engineered end-to-end."
+      aria-label="High-voltage systems, engineered end-to-end."
     >
       <span class="hero-line">
-        <span class="tw" data-tw="Power infrastructure,">Power infrastructure,</span>
+        <span class="tw" data-tw="High&#8209;voltage systems,"
+          >High&#8209;voltage systems,</span
+        >
       </span>
       <span class="hero-line">
         <span class="tw" data-tw="engineered ">engineered </span><span
@@ -39,9 +50,10 @@ const heroImage =
       <span class="tw-caret" aria-hidden="true"></span>
     </h1>
     <p class="hero-sub" data-hero="3">
-      Equipment supply, installation, testing, commissioning and maintenance of
-      0.4kV, 11kV and 33kV systems — engineered, documented and delivered
-      safely.
+      Caxten Engineering is an indigenous electrical engineering contractor
+      working across Nigeria — equipment supply, installation, testing,
+      commissioning and maintenance of 0.4kV, 11kV and 33kV systems,
+      engineered, documented and delivered safely.
     </p>
     <div class="hero-actions" data-hero="4">
       <a href="#services" class="btn btn-primary">
@@ -106,9 +118,13 @@ const heroImage =
     font-weight: 650;
     color: #ffffff;
     letter-spacing: -0.02em;
-    max-width: 16ch;
-    /* Reserve two lines so the typewriter doesn't shift the copy below it. */
-    min-height: 2.4em;
+    /* Wide enough that both typewriter lines stay on one line each — below
+       ~18ch "engineered end-to-end." wraps and the title outgrows the two
+       lines reserved by min-height, shifting the copy underneath. */
+    max-width: 19ch;
+    /* Space for the typewriter is reserved at runtime in animations.js, from
+       the real rendered height — a fixed min-height here would be wrong at
+       whichever viewports wrap to a different number of lines. */
   }
 
   .hero-line {

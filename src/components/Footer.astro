@@ -14,12 +14,12 @@ const year = new Date().getFullYear();
     </div>
 
     <nav class="footer-col" aria-label="Services">
-      <h3>Services</h3>
+      <h3><a href="/services/">Services</a></h3>
       <ul>
         {
           services.map((s) => (
             <li>
-              <a href={`/services/${s.slug}`}>{s.title}</a>
+              <a href={`/services/${s.slug}/`}>{s.title}</a>
             </li>
           ))
         }

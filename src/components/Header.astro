@@ -9,7 +9,7 @@ import { services } from "../data/services";
 
     <nav class="nav" aria-label="Primary">
       <div class="nav-item has-menu">
-        <a href="/#services" class="nav-link" aria-haspopup="true">
+        <a href="/services/" class="nav-link" aria-haspopup="true">
           Services
           <svg
             class="nav-caret"
@@ -24,12 +24,25 @@ import { services } from "../data/services";
         <div class="nav-menu" role="menu">
           {
             services.map((s) => (
-              <a class="nav-menu-item" href={`/services/${s.slug}`} role="menuitem">
+              <a class="nav-menu-item" href={`/services/${s.slug}/`} role="menuitem">
                 <span class="nav-menu-icon" aria-hidden="true" set:html={s.icon} />
                 <span>{s.title}</span>
               </a>
             ))
           }
+          <a class="nav-menu-all" href="/services/" role="menuitem">
+            All services
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+          </a>
         </div>
       </div>
       <a href="/projects" class="nav-link">Projects</a>
@@ -211,6 +224,26 @@ import { services } from "../data/services";
     font-weight: 600;
     font-size: 0.9rem;
     color: var(--heading);
+  }
+
+  .nav-menu-all {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-top: 0.35rem;
+    padding: 0.7rem;
+    border-top: 1px solid var(--line-soft);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--blue);
+  }
+
+  .nav-menu-all svg {
+    transition: transform 0.25s ease;
+  }
+
+  .nav-menu-all:hover svg {
+    transform: translateX(3px);
   }
 
   .header-actions {

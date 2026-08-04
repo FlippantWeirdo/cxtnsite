@@ -21,7 +21,11 @@ const { project, variant = "home" } = Astro.props;
       <span aria-hidden="true">·</span>
       <span>{project.location}</span>
     </div>
-    <h3>{project.title}</h3>
+    <h3>
+      <a href={`/projects/${project.slug}/`} class="project-link">
+        {project.title}
+      </a>
+    </h3>
     <p>{project.desc}</p>
     <div class="project-foot">
       {
@@ -47,6 +51,7 @@ const { project, variant = "home" } = Astro.props;
 
 <style>
   .project-card {
+    position: relative;
     display: flex;
     flex-direction: column;
     background: var(--surface);
@@ -114,6 +119,32 @@ const { project, variant = "home" } = Astro.props;
   .project-body h3 {
     font-size: 1.2rem;
     margin: 0.65rem 0 0.5rem;
+  }
+
+  .project-link {
+    color: inherit;
+  }
+
+  /* Stretch the title link over the whole card so the card is clickable
+     without nesting interactive elements. */
+  .project-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  .project-card:hover .project-link {
+    color: var(--blue);
+  }
+
+  .project-link:focus-visible {
+    outline: none;
+  }
+
+  .project-card:focus-within {
+    border-color: var(--blue);
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
   }
 
   .project-body p {
